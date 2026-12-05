@@ -1,15 +1,16 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimo Kanban | ميمو كانبان</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="mimo-kit.css"><script src="https://ahmedemad0311.github.io/Mimo-Assets/mimo-intro.js"></script><script src="mimo-kit.js"></script><style>:root{--ac:#6366f1;--ac2:#ec4899}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:20px 0}.stats .card{text-align:center}.stats b{font-size:2rem;display:block}
-.board{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:16px;overflow-x:auto;padding-bottom:30px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:30px;align-items:start}
 .col{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:300px;transition:.2s}.col.over{border-color:var(--ac);background:#6366f114}.col h3{display:flex;justify-content:space-between;margin-bottom:12px}.col h3 span{background:var(--card);border-radius:999px;padding:0 10px;font-size:.85rem}
 .t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;cursor:grab;transition:.2s;animation:pop .3s both}@keyframes pop{from{opacity:0;transform:scale(.92)}}.t:hover{border-color:var(--ac);transform:translateY(-2px)}.t.drag{opacity:.4}
 .t .r{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.8rem;color:var(--mut)}.lb{padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700}.l1{background:#ef444422;color:#f87171}.l2{background:#f59e0b22;color:#fbbf24}.l3{background:#22c55e22;color:#4ade80}
 .t button{background:none;border:0;cursor:pointer;color:var(--mut)}.late{color:#f87171!important;font-weight:700}.add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:20px}@media(max-width:700px){.add{grid-template-columns:1fr 1fr}.add input:first-child{grid-column:1/-1}}
+@media(max-width:700px){.board{grid-template-columns:1fr;overflow:visible}.col{min-height:auto}.t{cursor:pointer}}
 </style></head><body>
 <div class="nav"><div class="wrap"><div class="logo">📋 Mimo Kanban</div><a class="back" href="https://ahmedemad0311.github.io/Ahmed-Qunana-Portfolio/">← البورتفوليو</a></div></div>
 <div class="wrap"><div class="stats" id="st"></div>
 <div class="add"><input id="nt" placeholder="مهمة جديدة..."><select id="np"><option value="1">🔴 مهم</option><option value="2" selected>🟠 عادي</option><option value="3">🟢 بسيط</option></select><input id="nd" type="date"><button class="btn" onclick="addT()">+ أضف</button></div>
-<div class="board" id="bd"></div></div><div class="foot">Mimo Kanban · اسحب المهام بين الأعمدة · بتتحفظ في متصفحك</div>
+<div class="board" id="bd"></div></div><div class="foot">Mimo Kanban · اسحب المهام بين الأعمدة أو اضغط عليها لنقلها · بتتحفظ في متصفحك</div>
 <script>
 const COLS=[['todo','📝 للعمل'],['doing','⚙️ شغال'],['done','✅ خلص']];const td=new Date(Date.now()+864e5).toISOString().slice(0,10);
 let T=store.get('t2',null)||[];let nid=10;
@@ -19,7 +20,7 @@ function draw(){$('#bd').innerHTML=COLS.map(([k,n])=>{const l=T.filter(x=>x.c==k
  $$('.t').forEach(e=>{e.ondragstart=ev=>{ev.dataTransfer.setData('t',e.dataset.id);e.classList.add('drag')};e.ondragend=()=>e.classList.remove('drag')});
  $$('.col').forEach(c=>{c.ondragover=ev=>{ev.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=ev=>{ev.preventDefault();const t=T.find(x=>x.id==ev.dataTransfer.getData('t'));if(t){t.c=c.dataset.c;save();draw();if(t.c=='done')toast('برافو! خلصت مهمة 🎉')}}});
  // touch: tap to advance
- $$('.t').forEach(e=>e.ondblclick=()=>{const t=T.find(x=>x.id==e.dataset.id);t.c=COLS[(COLS.findIndex(c=>c[0]==t.c)+1)%3][0];save();draw()})}
+ $$('.t').forEach(e=>{const adv=ev=>{if(ev.target.closest('button'))return;const t=T.find(x=>x.id==e.dataset.id);if(!t)return;t.c=COLS[(COLS.findIndex(c=>c[0]==t.c)+1)%3][0];save();draw();if(t.c=='done')toast('برافو! خلصت مهمة 🎉')};e.onclick=adv;e.ondblclick=null})}
 function addT(){const v=$('#nt').value.trim();if(!v)return toast('اكتب اسم المهمة');T.push({id:nid++,t:v,p:+$('#np').value,d:$('#nd').value,c:'todo'});$('#nt').value='';save();draw();toast('اتضافت ✅')}
 function del(id){T=T.filter(x=>x.id!=id);save();draw()}$('#nt').onkeydown=e=>{if(e.key=='Enter')addT()};
 draw();
